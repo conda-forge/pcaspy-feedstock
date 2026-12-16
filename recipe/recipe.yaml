@@ -16,7 +16,10 @@ build:
   script:
     - if: win
       then: build.bat
-      else: ${{ PYTHON }} -m pip install . -v
+      else:
+        # work around a typo in the EPICS 3.15 tsSLList.h that newer compilers reject
+        - export CXXFLAGS="${CXXFLAGS} -DpConstEntry=pEntry"
+        - ${{ PYTHON }} -m pip install . -v
 
 requirements:
   build:
