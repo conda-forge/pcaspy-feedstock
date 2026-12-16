@@ -1,0 +1,68 @@
+schema_version: 1
+
+context:
+  version: "0.8.1"
+
+package:
+  name: pcaspy
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/p/pcaspy/pcaspy-${{ version }}.tar.gz
+  sha256: 80f6aafacdd796c471b62737ad242a322cff22d8b8f18d9c56feed4270d221bf
+
+build:
+  number: 2
+  script:
+    - if: win
+      then: build.bat
+      else: ${{ PYTHON }} -m pip install . -v
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib("c") }}
+    - ${{ compiler('cxx') }}
+  host:
+    - epics-base 3.*
+    - pip
+    - python
+    - setuptools
+    - swig
+  run:
+    - epics-base
+    - python
+
+tests:
+  - python:
+      imports:
+        - pcaspy
+        - pcaspy.alarm
+        - pcaspy.cas
+        - pcaspy.driver
+        - pcaspy.tools
+      pip_check: true
+  - files:
+      source:
+        - test/gddTest.py
+    requirements:
+      run:
+        - numpy
+    script:
+      - python test/gddTest.py
+
+about:
+  summary: Portable Channel Access Server in Python
+  description: |
+    PCASpy provides not only the low level python binding to
+    EPICS Portable Channel Access Server but also the necessary
+    high level abstraction to ease the server tool programming.
+  homepage: https://github.com/paulscherrerinstitute/pcaspy/wiki
+  repository: https://github.com/paulscherrerinstitute/pcaspy
+  documentation: https://pcaspy.readthedocs.io/
+  license: BSD-3-Clause
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - duncanmmacleod
